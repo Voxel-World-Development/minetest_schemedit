@@ -6,3 +6,6 @@ schemedit_export_lua (.lua file schematic export) bool false
 # * edges: Show borders at the edges
 # * checkers: Checker pattern at the sides
 schemedit_border_style (Border style) enum edges edges,checkers
+
+# If enabled, the Northern border marker will be brighter.
+schemedit_highlight_north (Highlight Northern border) bool true
