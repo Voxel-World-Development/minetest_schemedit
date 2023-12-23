@@ -59,8 +59,8 @@ This is useful to test a schematic to see the end result.
 
 ## Advanced usage
 
-By default, if you export a schematic and place it again, every node will be placed,
-including air.
+By default, if you export a schematic and then place it, every node will be placed,
+including air. This is because the air is exported, too. This is by design.
 
 But you can place a special Schematic Void to mark positions that should not be overridden
 when the schematic is placed. This is very useful for trees.
@@ -72,6 +72,9 @@ For detailed information read `USAGE.md`.
 
 You can also find the same help texts in-game if you if you use the optional Help modpack
 (mods `doc` and `doc_items`).
+
+For general information on how schematics work, please refer to the Minetest Lua API
+documentation.
 
 ## License of everything
 MIT License
