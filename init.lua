@@ -1502,6 +1502,7 @@ minetest.register_chatcommand("placeschem", {
 		if flags == false then
 			return false, extra_info
 		end
+
 		local pos = extra_info
 		if not pos then
 			pos = table.copy(ppos)
@@ -1522,13 +1523,24 @@ minetest.register_chatcommand("placeschem", {
 			local schematic = minetest.read_schematic(schem_path, {})
 			if schematic then
 				if flags.clear then
-					-- Clear same size for X and Z because
-					-- because schematic may be rotated
-					local max_xz = math.max(schematic.size.x, schematic.size.z)
+					local max_x, max_z
+					if flags.rotate == "0" or flags.rotate == "180" then
+						max_x = schematic.size.x
+						max_z = schematic.size.z
+					elseif flags.rotate == "90" or flags.rotate == "270" then
+						max_x = schematic.size.z
+						max_z = schematic.size.x
+					elseif flags.rotate == "random" then
+						-- Pick the maximum of both axes because we want
+						-- to clear the *potential* area in which the
+						-- randomly-rotated schematic might spawn.
+						max_x = math.max(schematic.size.x, schematic.size.z)
+						max_z = max_x
+					end
 					local posses = {}
-					for z=pos.z, pos.z+max_xz-1 do
+					for z=pos.z, pos.z+max_z-1 do
 					for y=pos.y, pos.y+schematic.size.y-1 do
-					for x=pos.x, pos.x+max_xz-1 do
+					for x=pos.x, pos.x+max_x-1 do
 						table.insert(posses, {x=x,y=y,z=z})
 					end
 					end
