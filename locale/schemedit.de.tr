@@ -1,4 +1,6 @@
 # textdomain: schemedit
+Schematic Editor=Schematic-Editor
+Advanced tool for modders and advanced users to create and edit schematics.=Fortgeschrittenes Werkzeug für Modder und fortgeschrittene Benutzer, um Schematics zu erstellen und zu bearbeiten.
 <world path>=<Weltpfad>
 Insufficient privileges! You need the “@1” privilege to use this.=Unzureichende Privilegien! Sie benötigen das „@1“-Privileg, um dies benutzen zu können.
 Exported schematic to @1=Schematic nach @1 exportiert
