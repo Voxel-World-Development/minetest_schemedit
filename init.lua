@@ -1630,3 +1630,86 @@ end
 if MAKE_README then
 	dofile(minetest.get_modpath("schemedit")..DIR_DELIM.."make_readme.lua")
 end
+
+function bulk_import(pos)
+	local files = minetest.get_dir_list(export_path_full, false)
+	if not files then
+		return false
+	end
+
+	local schematics = {}
+	-- Only grab files with “.mts” suffix
+	for f=#files, 1, -1 do
+		if string.sub(string.lower(files[f]), -4, -1) == ".mts" then
+			table.insert(schematics, files[f])
+		end
+	end
+
+
+	table.sort(schematics)
+
+	for s=1, #schematics do
+		local schematic_name = schematics[s]
+		local filepath = export_path_full..DIR_DELIM..schematic_name
+		local schematic = minetest.read_schematic(filepath, {write_yslice_prob="low"})
+		local schematic_for_meta = table.copy(schematic)
+
+		local yslice_prob = table.copy(schematic.yslice_prob)
+
+		-- Strip probability data for placement
+		schematic.yslice_prob = {}
+		for d=1, #schematic.data do
+			schematic.data[d].prob = nil
+		end
+
+		-- Place schematic
+		local success = minetest.place_schematic(pos, schematic, "0", nil, true)
+
+		-- Add special schematic data to nodes
+		if success then
+			local d = 1
+			for z=0, schematic.size.z-1 do
+			for y=0, schematic.size.y-1 do
+			for x=0, schematic.size.x-1 do
+				local data = schematic_for_meta.data[d]
+				local pp = {x=pos.x+x, y=pos.y+y, z=pos.z+z}
+				if data.prob == 0 then
+					minetest.set_node(pp, {name="schemedit:void"})
+				else
+					local meta = minetest.get_meta(pp)
+					if data.prob and data.prob ~= 255 and data.prob ~= 254 then
+						meta:set_string("schemedit_prob", tostring(data.prob))
+					else
+						meta:set_string("schemedit_prob", "")
+					end
+					if data.force_place then
+						meta:set_string("schemedit_force_place", "true")
+					else
+						meta:set_string("schemedit_force_place", "")
+					end
+				end
+				d = d + 1
+			end
+			end
+			end
+		end
+
+		-- Place schematic creator node
+		local placer_pos = vector.offset(pos, 0, 0, -1)
+		minetest.set_node(placer_pos, {name="schemedit:creator", param2=0})
+
+		local realmeta = minetest.get_meta(placer_pos)
+		local meta = realmeta:to_table().fields
+		meta.schem_name = string.sub(schematic_name, 1, -5)
+                meta.x_size = schematic.size.x
+                meta.y_size = schematic.size.y
+                meta.z_size = schematic.size.z
+		meta.schem_border = "false"
+                meta.slices = minetest.serialize(renumber(yslice_prob))
+		local inv = realmeta:get_inventory():get_lists()
+		realmeta:from_table({fields = meta, inventory = inv})
+
+		-- Shift placement position
+		pos.x = math.max(12, pos.x + schematic.size.x + 5)
+	end
+end
