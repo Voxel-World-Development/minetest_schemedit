@@ -31,6 +31,7 @@ Y size:=Y-Größe:
 Z size:=Z-Größe:
 Save size=Größe speichern
 Help=Hilfe
+Schematic name contains a forbidden slash or backslash!=Schematic-Name enthält einen verbotenen Schrägstrich oder Backslash!
 Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Emergen wurde abgebrochen. Nichts wurde exportiert.
 Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Fehler beim Emergen. Nichts wurde exportiert.
 Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Unbekannte Aktion im Emerge-Callback. Nichts wurde exportiert.

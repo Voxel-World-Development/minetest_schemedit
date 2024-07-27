@@ -468,7 +468,7 @@ schemedit.add_form("main", {
 		-- Check schematic name for forbidden characters
 		if not check_schem_name(meta.schem_name or "") then
 			minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
-				S("Schematic name contains a forbidden character!")))
+				S("Schematic name contains a forbidden slash or backslash!")))
 			meta.schem_name = nil
 		end
 

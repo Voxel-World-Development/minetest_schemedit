@@ -31,6 +31,7 @@ Y size:=
 Z size:=
 Save size=
 Help=
+Schematic name contains a forbidden slash or backslash!=
 Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.=
 Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.=
 Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.=
