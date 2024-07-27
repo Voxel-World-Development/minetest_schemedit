@@ -353,6 +353,18 @@ local function set_item_metadata(itemstack, prob, force_place)
 	return itemstack
 end
 
+-- Forbid dir delimiters in schematic name,
+-- to avoid player accessing files outside of schems dir
+local function check_schem_name(schem_name)
+	if string.match(schem_name, DIR_DELIM) or
+			string.match(schem_name, "\\") or
+			string.match(schem_name, "/") then
+		return false
+	else
+		return true
+	end
+end
+
 ---
 --- Formspec Tabs
 ---
@@ -451,6 +463,13 @@ schemedit.add_form("main", {
 		-- Save schematic name
 		if fields.name then
 			meta.schem_name = fields.name
+		end
+
+		-- Check schematic name for forbidden characters
+		if not check_schem_name(meta.schem_name or "") then
+			minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
+				S("Schematic name contains a forbidden character!")))
+			meta.schem_name = nil
 		end
 
 		-- Node conversion
