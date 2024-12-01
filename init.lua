@@ -1570,7 +1570,7 @@ minetest.register_chatcommand("placeschem", {
 				success = minetest.place_schematic(pos, schematic, flags.rotate, nil, flags.force_placement)
 			end
 		else
-			-- Legacy support for Minetest versions that do not have minetest.read_schematic.
+			-- Legacy support for engine versions that do not have minetest.read_schematic.
 			-- Note: "-c" is ignored here.
 			minetest.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..minetest.pos_to_string(pos))
 			success = minetest.place_schematic(schem_path, schematic, flags.rotate, nil, flags.force_placement)

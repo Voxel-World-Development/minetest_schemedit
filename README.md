@@ -6,7 +6,7 @@
 ## Description
 This is a mod which allows you to edit and export schematics (`.mts` files).
 
-This mod works in Minetest 5.0.0 or later, but recommended is version 5.1.0
+This mod works in Luanti/Minetest 5.0.0 or later, but recommended is version 5.1.0
 or later.
 
 It supports node probabilities, forced node placement and slice probabilities.
@@ -17,7 +17,7 @@ It adds 3 items:
 * Schematic Void: Marks a position in a schematic which should not replace anything when placed as a schematic
 * Schematic Node Probability Tool: Set per-node probabilities and forced node placement
 
-Note: The import feature requires Minetest 5.1.0 or later.
+Note: The import feature requires Luanti/Minetest 5.1.0 or later.
 
 It also adds these server commands:
 
@@ -75,7 +75,7 @@ For detailed information read `USAGE.md`.
 You can also find the same help texts in-game if you if you use the optional Help modpack
 (mods `doc` and `doc_items`).
 
-For general information on how schematics work, please refer to the Minetest Lua API
+For general information on how schematics work, please refer to the Luanti Lua API
 documentation.
 
 ## License of everything
