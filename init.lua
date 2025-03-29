@@ -307,13 +307,13 @@ local function set_item_metadata(itemstack, prob, force_place)
 	elseif prob and prob == 255 then
 		-- Clear prob metadata for default probability
 		prob_desc = ""
-		smeta:set_string("schemedit_prob", nil)
+		smeta:set_string("schemedit_prob", "")
 		if force_place == true then
 			smeta:set_string("count_meta", FORCE_SYMBOL)
 			smeta:set_string("count_alignment", PROBTOOL_COUNT_ALIGN)
 		else
-			smeta:set_string("count_meta", nil)
-			smeta:set_string("count_alignment", nil)
+			smeta:set_string("count_meta", "")
+			smeta:set_string("count_alignment", "")
 		end
 	else
 		prob_desc = "\n"..S("Probability: @1", smeta:get_string("schemedit_prob") or
@@ -324,7 +324,7 @@ local function set_item_metadata(itemstack, prob, force_place)
 	if force_place == true then
 		smeta:set_string("schemedit_force_place", "true")
 	elseif force_place == false then
-		smeta:set_string("schemedit_force_place", nil)
+		smeta:set_string("schemedit_force_place", "")
 	end
 
 	-- Update description
@@ -1334,14 +1334,14 @@ S("The node HUD is not updated automatically and may be outdated. The node HUD o
 		local force_place = imeta:get_string("schemedit_force_place")
 
 		if not prob or prob == 255 then
-			nmeta:set_string("schemedit_prob", nil)
+			nmeta:set_string("schemedit_prob", "")
 		else
 			nmeta:set_string("schemedit_prob", prob)
 		end
 		if force_place == "true" then
 			nmeta:set_string("schemedit_force_place", "true")
 		else
-			nmeta:set_string("schemedit_force_place", nil)
+			nmeta:set_string("schemedit_force_place", "")
 		end
 
 		-- Enable node probablity display
