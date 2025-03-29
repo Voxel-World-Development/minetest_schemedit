@@ -6,6 +6,15 @@ else
 end
 local F = minetest.formspec_escape
 
+-- Boilerplate for compatibiliity with pre-5.9.0
+-- versions of Minetest/Luanti
+local hud_def_type_field
+if minetest.features.hud_def_type_field then
+	hud_def_type_field = "type"
+else
+	hud_def_type_field = "hud_elem_type"
+end
+
 local schemedit = {}
 
 -- Directory separator
@@ -1062,7 +1071,7 @@ function schemedit.display_node_prob(player, pos, prob, force_place)
 	end
 	if wpstring then
 		return player:hud_add({
-			hud_elem_type = "waypoint",
+			[hud_def_type_field] = "waypoint",
 			name = wpstring,
 			precision = 0,
 			text = "m", -- For the distance artifact [legacy]
