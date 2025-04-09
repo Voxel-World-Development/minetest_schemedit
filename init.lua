@@ -1435,7 +1435,7 @@ local function add_suffix(schem)
 	return schem_full, schem_lua
 end
 
-parse_command_arguments = function(arguments, relative_pos)
+local parse_command_arguments = function(arguments, relative_pos)
 	if not relative_pos then
 		relative_pos = vector.zero()
 	end
