@@ -531,10 +531,14 @@ schemedit.add_form("main", {
 			local after_emerged = function(blockpos, action, calls_remaining, param)
 				if action == minetest.EMERGE_CANCELLED then
 					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
-						S("Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.")))
+						S("Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.",
+						minetest.pos_to_string(param.pos1),
+						minetest.pos_to_string(param.pos2))))
 				elseif action == minetest.EMERGE_ERRORED then
 					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
-						S("Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.")))
+						S("Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.",
+						minetest.pos_to_string(param.pos1),
+						minetest.pos_to_string(param.pos2))))
 				elseif action == minetest.EMERGE_GENERATED or action == minetest.EMERGE_FROM_MEMORY or action == minetest.EMERGE_FROM_DISK then
 					if calls_remaining > 0 then
 						return
@@ -546,7 +550,9 @@ schemedit.add_form("main", {
 					-- Note: Player chat message is handled in the export function
 				else
 					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
-						S("Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.")))
+						S("Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.",
+						minetest.pos_to_string(param.pos1),
+						minetest.pos_to_string(param.pos2))))
 
 				end
 			end
