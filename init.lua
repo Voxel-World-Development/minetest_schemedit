@@ -446,39 +446,39 @@ schemedit.add_form("main", {
 		end
 
 		local realmeta = minetest.get_meta(pos)
-		local meta = realmeta:to_table().fields
+		local metafields = realmeta:to_table().fields
 		local hashpos = minetest.hash_node_position(pos)
 
 		-- Save size vector values
 		if (fields.x and fields.x ~= "") then
 			local x = tonumber(fields.x)
 			if x then
-				meta.x_size = math.max(x, 1)
+				metafields.x_size = tostring(math.max(x, 1))
 			end
 		end
 		if (fields.y and fields.y ~= "") then
 			local y = tonumber(fields.y)
 			if y then
-				meta.y_size = math.max(y, 1)
+				metafields.y_size = tostring(math.max(y, 1))
 			end
 		end
 		if (fields.z and fields.z ~= "") then
 			local z = tonumber(fields.z)
 			if z then
-				meta.z_size = math.max(z, 1)
+				metafields.z_size = tostring(math.max(z, 1))
 			end
 		end
 
 		-- Save schematic name
 		if fields.name then
-			meta.schem_name = fields.name
+			metafields.schem_name = fields.name
 		end
 
 		-- Check schematic name for forbidden characters
-		if not check_schem_name(meta.schem_name or "") then
+		if not check_schem_name(metafields.schem_name or "") then
 			minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
 				S("Schematic name contains a forbidden slash or backslash!")))
-			meta.schem_name = nil
+			metafields.schem_name = nil
 		end
 
 		-- Node conversion
@@ -498,23 +498,23 @@ schemedit.add_form("main", {
 
 		-- Toggle border
 		if fields.border then
-			if meta.schem_border == "true" and schemedit.markers[hashpos] then
+			if metafields.schem_border == "true" and schemedit.markers[hashpos] then
 				schemedit.unmark(pos)
-				meta.schem_border = "false"
+				metafields.schem_border = "false"
 			else
 				schemedit.mark(pos)
-				meta.schem_border = "true"
+				metafields.schem_border = "true"
 			end
 		end
 
 		-- Export schematic
-		if fields.export and meta.schem_name and meta.schem_name ~= "" then
+		if fields.export and metafields.schem_name and metafields.schem_name ~= "" then
 			local pos1, pos2 = schemedit.size(pos)
 			pos1, pos2 = schemedit.sort_pos(pos1, pos2)
 			local path = export_path_full .. DIR_DELIM
 			minetest.mkdir(path)
 
-			local slist = minetest.deserialize(meta.slices)
+			local slist = minetest.deserialize(metafields.slices)
 			local slice_list = {}
 			for _, i in pairs(slist) do
 				slice_list[#slice_list + 1] = {
@@ -560,7 +560,7 @@ schemedit.add_form("main", {
 				pos1 = pos1,
 				pos2 = pos2,
 				path = path,
-				schem_name = meta.schem_name,
+				schem_name = metafields.schem_name,
 				player_name = name,
 				slice_list = slice_list
 			}
@@ -568,7 +568,7 @@ schemedit.add_form("main", {
 		end
 
 		-- Import schematic
-		if fields.import and meta.schem_name and meta.schem_name ~= "" then
+		if fields.import and metafields.schem_name and metafields.schem_name ~= "" then
 			if not can_import then
 				return
 			end
@@ -576,27 +576,27 @@ schemedit.add_form("main", {
 			local node = minetest.get_node(pos)
 			local path = export_path_full .. DIR_DELIM
 
-			local filepath = path..meta.schem_name..".mts"
+			local filepath = path..metafields.schem_name..".mts"
 			local schematic = minetest.read_schematic(filepath, {write_yslice_prob="low"})
 			local success = false
 
 			if schematic then
-				meta.x_size = schematic.size.x
-				meta.y_size = schematic.size.y
-				meta.z_size = schematic.size.z
-				meta.slices = minetest.serialize(renumber(schematic.yslice_prob))
-				local special_x_size = meta.x_size
-				local special_y_size = meta.y_size
-				local special_z_size = meta.z_size
+				metafields.x_size = tostring(schematic.size.x)
+				metafields.y_size = tostring(schematic.size.y)
+				metafields.z_size = tostring(schematic.size.z)
+				metafields.slices = minetest.serialize(renumber(schematic.yslice_prob))
+				local special_x_size = schematic.size.x
+				local special_y_size = schematic.size.y
+				local special_z_size = schematic.size.z
 
 				if node.param2 == 1 then
-					pos1 = vector.add(pos, {x=1,y=0,z=-meta.z_size+1})
-					meta.x_size, meta.z_size = meta.z_size, meta.x_size
+					pos1 = vector.add(pos, {x=1,y=0,z=-schematic.size.z+1})
+					metafields.x_size, metafields.z_size = metafields.z_size, metafields.x_size
 				elseif node.param2 == 2 then
-					pos1 = vector.add(pos, {x=-meta.x_size+1,y=0,z=-meta.z_size})
+					pos1 = vector.add(pos, {x=-schematic.size.x+1,y=0,z=-schematic.size.z})
 				elseif node.param2 == 3 then
-					pos1 = vector.add(pos, {x=-meta.x_size,y=0,z=0})
-					meta.x_size, meta.z_size = meta.z_size, meta.x_size
+					pos1 = vector.add(pos, {x=-schematic.size.x,y=0,z=0})
+					metafields.x_size, metafields.z_size = metafields.z_size, metafields.x_size
 				else
 					pos1 = vector.add(pos, {x=0,y=0,z=1})
 				end
@@ -653,10 +653,10 @@ schemedit.add_form("main", {
 
 		-- Save meta before updating visuals
 		local inv = realmeta:get_inventory():get_lists()
-		realmeta:from_table({fields = meta, inventory = inv})
+		realmeta:from_table({fields = metafields, inventory = inv})
 
 		-- Update border
-		if not fields.border and meta.schem_border == "true" then
+		if not fields.border and metafields.schem_border == "true" then
 			schemedit.mark(pos)
 		end
 
