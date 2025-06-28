@@ -79,4 +79,6 @@ For general information on how schematics work, please refer to the Luanti Lua A
 documentation.
 
 ## License of everything
-MIT License
+
+This mod is free software and released under the MIT License.
+Read the `LICENSE.txt` file for details.
