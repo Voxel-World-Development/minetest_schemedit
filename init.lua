@@ -1415,6 +1415,11 @@ minetest.register_entity("schemedit:display", {
 	on_activate = function(self)
 		self.object:set_armor_groups({immortal = 1})
 	end,
+
+	-- Minetest Game support: Prevent entity being pushed or damaged by TNT explosion
+	on_blast = function()
+		return false, false, {}
+	end,
 })
 
 minetest.register_lbm({
