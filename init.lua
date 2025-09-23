@@ -1254,6 +1254,10 @@ S("With a schematic node probability tool, you can set a probability for each no
 		schemedit.unmark(pos)
 	end,
 
+	-- This node is immune to explosions
+	on_blast = function()
+	end,
+
 	-- No support for Minetest Game's screwdriver
 	on_rotate = false,
 })
