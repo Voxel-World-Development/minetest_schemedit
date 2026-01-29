@@ -1668,7 +1668,16 @@ minetest.register_chatcommand("mts2lua", {
 
 		-- Automatically add file name suffix if omitted
 		local schem_full, schem_lua = add_suffix(schem)
+
+		-- Check schematic name for forbidden characters
+		if not check_schem_name(schem_full or "") then
+			return false, S("Schematic name contains a forbidden slash or backslash!")
+		end
+
 		local schem_path = export_path_full .. DIR_DELIM .. schem_full
+		if minetest.path_exists and (not minetest.path_exists(schem_path)) then
+			return false, S("File does not exist: @1", schem_path)
+		end
 		local schematic = minetest.read_schematic(schem_path, {})
 
 		if schematic then
