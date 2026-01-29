@@ -1,7 +1,7 @@
 # Schematic Editor [`schemedit`]
 
 ## Version
-1.9.1
+1.9.2
 
 ## Description
 This is a mod which allows you to edit and export schematics (`.mts` files).
