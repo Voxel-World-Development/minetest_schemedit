@@ -1565,6 +1565,11 @@ minetest.register_chatcommand("placeschem", {
 
 		local schem_full, schem_lua = add_suffix(schem)
 
+		-- Check schematic name for forbidden characters
+		if not check_schem_name(schem_full or "") then
+			return false, S("Schematic name contains a forbidden slash or backslash!")
+		end
+
 		local success = false
 		local schem_path = export_path_full .. DIR_DELIM .. schem_full
 
