@@ -35,6 +35,7 @@ Schematic name contains a forbidden slash or backslash!=Schematic-Name enthält 
 Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Emergen wurde abgebrochen. Nichts wurde exportiert.
 Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Fehler beim Emergen. Nichts wurde exportiert.
 Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.=Gebiet von @1 zu @2 konnte nicht emergt werden: Unbekannte Aktion im Emerge-Callback. Nichts wurde exportiert.
+File does not exist: @1=Datei existiert nicht: @1
 Imported schematic from @1=Schematic von @1 importiert
 Failed to import schematic from @1=Schematic konnte nicht von @1 importiert werden
 Y Slices=Y-Scheiben
