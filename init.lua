@@ -577,6 +577,13 @@ schemedit.add_form("main", {
 			local path = export_path_full .. DIR_DELIM
 
 			local filepath = path..metafields.schem_name..".mts"
+
+			-- Check if file exists before importing
+			if minetest.path_exists and (not minetest.path_exists(filepath)) then
+				minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
+						S("File does not exist: @1", filepath)))
+				return
+			end
 			local schematic = minetest.read_schematic(filepath, {write_yslice_prob="low"})
 			local success = false
 
@@ -1557,8 +1564,14 @@ minetest.register_chatcommand("placeschem", {
 		end
 
 		local schem_full, schem_lua = add_suffix(schem)
+
 		local success = false
 		local schem_path = export_path_full .. DIR_DELIM .. schem_full
+
+		if minetest.path_exists and (not minetest.path_exists(schem_path)) then
+			return false, S("File does not exist: @1", schem_path)
+		end
+
 		if minetest.read_schematic then
 			-- We don't call minetest.place_schematic with the path name directly because
 			-- this would trigger the caching and we wouldn't get any updates to the schematic
