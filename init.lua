@@ -411,10 +411,9 @@ schemedit.add_form("main", {
 			button[5.3,1.69;1.2,1;save_name;]]..F(S("OK"))..[[]
 			tooltip[save_name;]]..F(S("Save schematic name"))..[[]
 			field_close_on_enter[name;false]
-
+			]]..import_btn..[[
 			button[0.5,3.5;6,1;export;]]..F(S("Export schematic")).."]"..
-			import_btn..[[
-			textarea[0.8,4.5;6.2,1;;]]..F(S("Export/import path:\n@1",
+			[[textarea[0.8,4.5;6.2,1;;]]..F(S("Export/import path:\n@1",
 			export_path_trunc .. DIR_DELIM .. F(S("<name>"))..".mts"))..[[;]
 			button[0.5,5.5;3,1;air2void;]]..F(S("Air to voids"))..[[]
 			button[3.5,5.5;3,1;void2air;]]..F(S("Voids to air"))..[[]
@@ -700,6 +699,15 @@ schemedit.add_form("slice", {
 			self.panel_edit = nil
 		end
 
+		if not self.panel_edit then
+			if self.panel_add then
+				form = form.."button[0,6;2.4,1;add;"..F(S("Cancel")).."]"
+			else
+				form = form.."button[0,6;2.4,1;add;"..F(S("Add slice")).."]"
+			end
+		end
+
+		local input_widgets = ""
 		if self.panel_add or self.panel_edit then
 			local ypos_default, prob_default = "", ""
 			local done_button = "button[5,7.18;2,1;done_add;"..F(S("Add")).."]"
@@ -716,7 +724,7 @@ schemedit.add_form("slice", {
 				field_ypos = "field[0.3,7.5;2.5,1;ypos;"..F(S("Y position (max. @1):", (meta.y_size - 1)))..";"..ypos_default.."]"
 			end
 
-			form = form..[[
+			input_widgets = [[
 				]]..field_ypos..[[
 				field[2.8,7.5;2.5,1;prob;]]..F(S("Probability (0-255):"))..[[;]]..prob_default..[[]
 				field_close_on_enter[ypos;false]
@@ -724,25 +732,19 @@ schemedit.add_form("slice", {
 			]]..done_button
 		end
 
-		if not self.panel_edit then
-			if self.panel_add then
-				form = form.."button[0,6;2.4,1;add;"..F(S("Cancel")).."]"
-			else
-				form = form.."button[0,6;2.4,1;add;"..F(S("Add slice")).."]"
-			end
-		end
-
 		if slices ~= "" and self.selected and not self.panel_add then
 			if not self.panel_edit then
 				form = form..[[
 					button[2.4,6;2.4,1;remove;]]..F(S("Remove slice"))..[[]
 					button[4.8,6;2.4,1;edit;]]..F(S("Edit slice"))..[[]
-				]]
+				]] .. input_widgets
 			else
 				form = form..[[
 					button[4.8,6;2.4,1;edit;]]..F(S("Back"))..[[]
-				]]
+				]] .. input_widgets
 			end
+		else
+			form = form .. input_widgets
 		end
 
 		return form
