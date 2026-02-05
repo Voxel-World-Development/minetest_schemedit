@@ -453,19 +453,19 @@ schemedit.add_form("main", {
 		if (fields.x and fields.x ~= "") then
 			local x = tonumber(fields.x)
 			if x then
-				metafields.x_size = tostring(math.max(x, 1))
+				metafields.x_size = tostring(math.floor(math.max(x, 1)))
 			end
 		end
 		if (fields.y and fields.y ~= "") then
 			local y = tonumber(fields.y)
 			if y then
-				metafields.y_size = tostring(math.max(y, 1))
+				metafields.y_size = tostring(math.floor(math.max(y, 1)))
 			end
 		end
 		if (fields.z and fields.z ~= "") then
 			local z = tonumber(fields.z)
 			if z then
-				metafields.z_size = tostring(math.max(z, 1))
+				metafields.z_size = tostring(math.floor(math.max(z, 1)))
 			end
 		end
 
@@ -771,6 +771,12 @@ schemedit.add_form("slice", {
 		end
 
 		local ypos, prob = tonumber(fields.ypos), tonumber(fields.prob)
+		if ypos then
+			ypos = math.floor(ypos)
+		end
+		if prob then
+			prob = math.floor(prob)
+		end
 		if fields.done_edit then
 			ypos = 0
 		end
