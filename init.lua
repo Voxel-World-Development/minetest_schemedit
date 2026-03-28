@@ -436,6 +436,7 @@ schemedit.add_form("main", {
 	end,
 	handle = function(self, pos, name, fields)
 		if fields.doc then
+			local doc = assert(rawget(_G, "doc"))
 			doc.show_entry(name, "nodes", "schemedit:creator", true)
 			return
 		end
@@ -787,7 +788,7 @@ schemedit.add_form("slice", {
 			local slice_list = minetest.deserialize(meta:get_string("slices"))
 			local index = #slice_list + 1
 			if fields.done_edit then
-				index = self.selected
+				index = self.selected or index
 			end
 
 			local dupe = false
@@ -978,6 +979,8 @@ function schemedit.mark(pos)
 	local owner = minetest.get_meta(pos):get_string("owner")
 	local pos1, pos2 = schemedit.size(pos)
 	pos1, pos2 = schemedit.sort_pos(pos1, pos2)
+	assert(pos1)
+	assert(pos2)
 
 	local thickness = 0.2
 	local sizex, sizey, sizez = (1 + pos2.x - pos1.x) / 2, (1 + pos2.y - pos1.y) / 2, (1 + pos2.z - pos1.z) / 2
@@ -1583,6 +1586,10 @@ minetest.register_chatcommand("placeschem", {
 
 		if minetest.path_exists and (not minetest.path_exists(schem_path)) then
 			return false, S("File does not exist: @1", schem_path)
+		end
+
+		if not flags then
+			flags = {}
 		end
 
 		if minetest.read_schematic then
