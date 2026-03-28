@@ -13,9 +13,9 @@ It supports node probabilities, forced node placement and slice probabilities.
 
 It adds 3 items:
 
-* Schematic Creator: Used to mark a region and export or import it as schematic
-* Schematic Void: Marks a position in a schematic which should not replace anything when placed as a schematic
-* Schematic Node Probability Tool: Set per-node probabilities and forced node placement
+* Schematic Creator: Used to mark a region and export or import it as schematic (`schemedit:creator`)
+* Schematic Void: Marks a position in a schematic which should not replace anything when placed as a schematic (`schemedit:void`)
+* Schematic Node Probability Tool: Set per-node probabilities and forced node placement (`schemedit:probtool`)
 
 Note: The import feature requires Luanti/Minetest 5.1.0 or later.
 
