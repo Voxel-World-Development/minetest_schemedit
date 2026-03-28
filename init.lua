@@ -2,7 +2,7 @@ local S
 if minetest.get_translator then
 	S = minetest.get_translator("schemedit")
 else
-	S = function(s) return s end
+	S = function(s, ...) return s end
 end
 local F = minetest.formspec_escape
 
@@ -230,7 +230,7 @@ function schemedit.show_formspec(pos, player, tab, show, ...)
 				pmeta:set_string("schemedit:tab", tab)
 			end
 		else
-			minetest.close_formspec(pname, "schemedit:"..tab)
+			minetest.close_formspec(name, "schemedit:"..tab)
 		end
 	end
 end
@@ -1629,6 +1629,7 @@ minetest.register_chatcommand("placeschem", {
 		else
 			-- Legacy support for engine versions that do not have minetest.read_schematic.
 			-- Note: "-c" is ignored here.
+			local schematic = minetest.read_schematic(schem_path, {})
 			minetest.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..minetest.pos_to_string(pos))
 			success = minetest.place_schematic(schem_path, schematic, flags.rotate, nil, flags.force_placement)
 		end
