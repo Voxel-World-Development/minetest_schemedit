@@ -436,8 +436,11 @@ schemedit.add_form("main", {
 	end,
 	handle = function(self, pos, name, fields)
 		if fields.doc then
-			local doc = assert(rawget(_G, "doc"))
-			doc.show_entry(name, "nodes", "schemedit:creator", true)
+			if minetest.get_modpath("doc") ~= nil and minetest.global_exists("doc") then
+				doc.show_entry(name, "nodes", "schemedit:creator", true)
+			else
+				minetest.log("warning", "[schemedit] Received 'doc' field without doc mod or global existing")
+			end
 			return
 		end
 
