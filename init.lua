@@ -887,6 +887,8 @@ schemedit.add_form("probtool", {
 		if fields.submit then
 			local prob = tonumber(fields.prob)
 			if prob then
+				prob = math.max(0, math.min(255, prob))
+				prob = math.floor(prob)
 				local player = minetest.get_player_by_name(name)
 				if not player then
 					return
