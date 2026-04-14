@@ -787,7 +787,7 @@ schemedit.add_form("slice", {
 			ypos = 0
 		end
 		if (fields.done_add or fields.done_edit) and ypos and prob and
-				 ypos <= (meta:get_int("y_size") - 1) and prob >= 0 and prob <= 255 then
+				 ypos >= 0 and ypos <= (meta:get_int("y_size") - 1) and prob >= 0 and prob <= 255 then
 			local slice_list = minetest.deserialize(meta:get_string("slices"))
 			local index = #slice_list + 1
 			if fields.done_edit then
