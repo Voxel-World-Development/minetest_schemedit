@@ -1473,6 +1473,26 @@ local function add_suffix(schem)
 	return schem_full, schem_lua
 end
 
+local parse_relative_number
+if core.parse_relative_number then
+	parse_relative_number = core.parse_relative_number
+else
+	-- Polyfill for core.parse_relative_number (was added in Luanti 5.6.0).
+	parse_relative_number = function(arg, relative_to)
+		-- Simply returs a number if string can be converted to a valid one.
+		-- Does intentionally not support the tilde syntax because that was not introduced before Luanti 5.6.0)
+		if not arg then
+			return nil
+		else
+			local number = tonumber(arg)
+			if core.is_nan(number) or number == math.huge or number == -math.huge then
+				return nil
+			end
+			return number
+		end
+	end
+end
+
 local parse_command_arguments = function(arguments, relative_pos)
 	if not relative_pos then
 		relative_pos = vector.zero()
@@ -1492,7 +1512,7 @@ local parse_command_arguments = function(arguments, relative_pos)
 		local arg = arglist[a]
 		local relnum
 		if coord_index <= 4 then
-			relnum = core.parse_relative_number(arg, relative_pos[axes[coord_index]])
+			relnum = parse_relative_number(arg, relative_pos[axes[coord_index]])
 		end
 		if previous_arg == "-r" then
 			if arg == "0" or arg == "90" or arg == "180" or arg == "270" or arg == "random" then
