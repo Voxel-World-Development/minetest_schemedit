@@ -13,7 +13,7 @@
 
 -- Extract text from item definition
 local get_text = function(item, field)
-	local text = minetest.registered_items[item][field]
+	local text = core.registered_items[item][field]
 
 	-- Remove translation escapes
 	text = string.gsub(text, "\x1BE", "")
@@ -28,7 +28,7 @@ end
 -- Schemedit items to generate the readme from
 local items = { "creator", "probtool", "void" }
 
-minetest.register_chatcommand("make_schemedit_readme", {
+core.register_chatcommand("make_schemedit_readme", {
 	description = "Generate the schemedit usage help readme file",
 	privs = {server=true},
 	func = function(name, param)
@@ -53,7 +53,7 @@ minetest.register_chatcommand("make_schemedit_readme", {
 			end
 		end
 
-		local path = minetest.get_worldpath().."/schemedit_readme.md"
+		local path = core.get_worldpath().."/schemedit_readme.md"
 		local file = io.open(path, "w")
 		if not file then
 			return false, "Failed to open file!"
@@ -62,7 +62,7 @@ minetest.register_chatcommand("make_schemedit_readme", {
 		file:close()
 		if ok then
 			return true, "File written to: "..path
-		else 
+		else
 			return false, "Failed to write file!"
 		end
 	end

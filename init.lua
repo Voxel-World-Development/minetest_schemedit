@@ -1,15 +1,15 @@
 local S
-if minetest.get_translator then
-	S = minetest.get_translator("schemedit")
+if core.get_translator then
+	S = core.get_translator("schemedit")
 else
 	S = function(s, ...) return s end
 end
-local F = minetest.formspec_escape
+local F = core.formspec_escape
 
 -- Boilerplate for compatibiliity with pre-5.9.0
 -- versions of Minetest/Luanti
 local hud_def_type_field
-if minetest.features.hud_def_type_field then
+if core.features.hud_def_type_field then
 	hud_def_type_field = "type"
 else
 	hud_def_type_field = "hud_elem_type"
@@ -22,7 +22,7 @@ local DIR_DELIM = "/"
 -- Set to true to enable `make_schemedit_readme` command
 local MAKE_README = false
 
-local export_path_full = table.concat({minetest.get_worldpath(), "schems"}, DIR_DELIM)
+local export_path_full = table.concat({core.get_worldpath(), "schems"}, DIR_DELIM)
 
 -- truncated export path so the server directory structure is not exposed publicly
 local export_path_trunc = table.concat({S("<world path>"), "schems"}, DIR_DELIM)
@@ -38,7 +38,7 @@ local FORCE_SYMBOL = "[F]"
 
 
 
-local can_import = minetest.read_schematic ~= nil
+local can_import = core.read_schematic ~= nil
 
 schemedit.markers = {}
 
@@ -52,7 +52,7 @@ local function renumber(t)
 end
 
 local get_border_texture = function()
-	local val = minetest.settings:get("schemedit_border_style")
+	local val = core.settings:get("schemedit_border_style")
 	if val == "checkers" then
 		-- checkers style
 		return "schemedit_border_checkers.png"
@@ -64,12 +64,12 @@ end
 
 local NEEDED_PRIV = "server"
 local function check_priv(player_name, quit)
-	local privs = minetest.get_player_privs(player_name)
+	local privs = core.get_player_privs(player_name)
 	if privs[NEEDED_PRIV] then
 		return true
 	else
 		if not quit then
-			minetest.chat_send_player(player_name, minetest.colorize(TEXT_COLOR_ERROR,
+			core.chat_send_player(player_name, core.colorize(TEXT_COLOR_ERROR,
 					S("Insufficient privileges! You need the “@1” privilege to use this.", NEEDED_PRIV)))
 		end
 		return false
@@ -81,7 +81,7 @@ local export_schematic_to_lua
 if can_import then
 	export_schematic_to_lua = function(schematic, filepath, options)
 		if not options then options = {} end
-		local str = minetest.serialize_schematic(schematic, "lua", options)
+		local str = core.serialize_schematic(schematic, "lua", options)
 		local file = io.open(filepath, "w")
 		if file and str then
 			file:write(str)
@@ -100,7 +100,7 @@ end
 -- * schem_name: raw schematic name (without ".mts" suffix)
 -- * pos1, pos2: Area bounds (vectors)
 -- * player_name: Player name for chat messages
--- * slice_list: y_slice list for minetest.create_schematic
+-- * slice_list: y_slice list for core.create_schematic
 --
 -- returns true on success
 local export_schematic_to_mts = function(pos1, pos2, path, schem_name, player_name, slice_list)
@@ -113,30 +113,30 @@ local export_schematic_to_mts = function(pos1, pos2, path, schem_name, player_na
 		end
 
 		table.insert(probability_list, {
-			pos = minetest.get_position_from_hash(hash),
+			pos = core.get_position_from_hash(hash),
 			prob = prob,
 		})
 	end
 
 	local filepath = path..schem_name..".mts"
-	local res = minetest.create_schematic(pos1, pos2, probability_list, filepath, slice_list)
+	local res = core.create_schematic(pos1, pos2, probability_list, filepath, slice_list)
 
 	if res then
-		minetest.chat_send_player(player_name, minetest.colorize(TEXT_COLOR_SUCCESS,
+		core.chat_send_player(player_name, core.colorize(TEXT_COLOR_SUCCESS,
 				S("Exported schematic to @1", filepath)))
 		-- Additional export to Lua file if MTS export was successful
-		local schematic = minetest.read_schematic(filepath, {})
-		if schematic and minetest.settings:get_bool("schemedit_export_lua") and export_schematic_to_lua then
+		local schematic = core.read_schematic(filepath, {})
+		if schematic and core.settings:get_bool("schemedit_export_lua") and export_schematic_to_lua then
 			local filepath_lua = path..schem_name..".lua"
 			res = export_schematic_to_lua(schematic, filepath_lua)
 			if res then
-				minetest.chat_send_player(player_name, minetest.colorize(TEXT_COLOR_SUCCESS,
+				core.chat_send_player(player_name, core.colorize(TEXT_COLOR_SUCCESS,
 						S("Exported schematic to @1", filepath_lua)))
 			end
 		end
 		return true
 	else
-		minetest.chat_send_player(player_name, minetest.colorize(TEXT_COLOR_ERROR,
+		core.chat_send_player(player_name, core.colorize(TEXT_COLOR_ERROR,
 				S("Failed to export schematic to @1", filepath)))
 		return false
 	end
@@ -207,7 +207,7 @@ end
 function schemedit.show_formspec(pos, player, tab, show, ...)
 	if forms[tab] then
 		if type(player) == "string" then
-			player = minetest.get_player_by_name(player)
+			player = core.get_player_by_name(player)
 		end
 		local name = player:get_player_name()
 
@@ -221,7 +221,7 @@ function schemedit.show_formspec(pos, player, tab, show, ...)
 				form = form..schemedit.generate_tabs(tab)
 			end
 
-			minetest.show_formspec(name, "schemedit:"..tab, form)
+			core.show_formspec(name, "schemedit:"..tab, form)
 			contexts[name] = pos
 
 			-- Update player attribute
@@ -230,13 +230,13 @@ function schemedit.show_formspec(pos, player, tab, show, ...)
 				pmeta:set_string("schemedit:tab", tab)
 			end
 		else
-			minetest.close_formspec(name, "schemedit:"..tab)
+			core.close_formspec(name, "schemedit:"..tab)
 		end
 	end
 end
 
 -- [event] On receive fields
-minetest.register_on_player_receive_fields(function(player, formname, fields)
+core.register_on_player_receive_fields(function(player, formname, fields)
 	local formname = formname:split(":")
 
 	if formname[1] == "schemedit" and forms[formname[2]] then
@@ -262,14 +262,14 @@ schemedit.scan_metadata = function(pos1, pos2)
 	for y=pos1.y, pos2.y do
 	for z=pos1.z, pos2.z do
 		local scanpos = {x=x, y=y, z=z}
-		local node = minetest.get_node_or_nil(scanpos)
+		local node = core.get_node_or_nil(scanpos)
 
 		local prob, force_place
 		if node == nil or node.name == "schemedit:void" then
 			prob = 0
 			force_place = false
 		else
-			local meta = minetest.get_meta(scanpos)
+			local meta = core.get_meta(scanpos)
 
 			prob = tonumber(meta:get_string("schemedit_prob")) or 255
 			local fp = meta:get_string("schemedit_force_place")
@@ -280,7 +280,7 @@ schemedit.scan_metadata = function(pos1, pos2)
 			end
 		end
 
-		local hashpos = minetest.hash_node_position(scanpos)
+		local hashpos = core.hash_node_position(scanpos)
 		prob_list[hashpos] = {
 			pos = scanpos,
 			prob = prob,
@@ -337,7 +337,7 @@ local function set_item_metadata(itemstack, prob, force_place)
 	end
 
 	-- Update description
-	local desc = minetest.registered_items[itemstack:get_name()].description
+	local desc = core.registered_items[itemstack:get_name()].description
 	local meta_desc = smeta:get_string("description")
 	if meta_desc and meta_desc ~= "" then
 		desc = meta_desc
@@ -355,7 +355,7 @@ local function set_item_metadata(itemstack, prob, force_place)
 		force_desc = "\n"..S("Force placement")
 	end
 
-	desc = desc..minetest.colorize(TEXT_COLOR_GUI, prob_desc..force_desc)
+	desc = desc..core.colorize(TEXT_COLOR_GUI, prob_desc..force_desc)
 
 	smeta:set_string("description", desc)
 
@@ -385,9 +385,9 @@ schemedit.add_form("main", {
 	tab = true,
 	caption = S("Main"),
 	get = function(self, pos, name)
-		local meta = minetest.get_meta(pos):to_table().fields
-		local strpos = minetest.pos_to_string(pos)
-		local hashpos = minetest.hash_node_position(pos)
+		local meta = core.get_meta(pos):to_table().fields
+		local strpos = core.pos_to_string(pos)
+		local hashpos = core.hash_node_position(pos)
 
 		local border_button
 		if meta.schem_border == "true" and schemedit.markers[hashpos] then
@@ -405,7 +405,7 @@ schemedit.add_form("main", {
 			label[0.5,-0.1;]]..F(S("Position: @1", strpos))..[[]
 			label[3,-0.1;]]..F(S("Owner: @1", name))..[[]
 			label[0.5,0.4;]]..F(S("Schematic name: @1", F(schem_name)))..[[]
-			label[0.5,0.9;]]..F(S("Size: @1", minetest.pos_to_string(size)))..[[]
+			label[0.5,0.9;]]..F(S("Size: @1", core.pos_to_string(size)))..[[]
 
 			field[0.8,2;5,1;name;]]..F(S("Schematic name:"))..[[;]]..F(schem_name or "")..[[]
 			button[5.3,1.69;1.2,1;save_name;]]..F(S("OK"))..[[]
@@ -428,7 +428,7 @@ schemedit.add_form("main", {
 			button[0.5,7.5;3,1;save;]]..F(S("Save size"))..[[]
 		]]..
 		border_button
-		if minetest.get_modpath("doc") then
+		if core.get_modpath("doc") then
 			form = form .. "image_button[6.4,-0.2;0.8,0.8;doc_button_icon_lores.png;doc;]" ..
 			"tooltip[doc;"..F(S("Help")).."]"
 		end
@@ -436,10 +436,10 @@ schemedit.add_form("main", {
 	end,
 	handle = function(self, pos, name, fields)
 		if fields.doc then
-			if minetest.get_modpath("doc") ~= nil and minetest.global_exists("doc") then
+			if core.get_modpath("doc") ~= nil and core.global_exists("doc") then
 				doc.show_entry(name, "nodes", "schemedit:creator", true)
 			else
-				minetest.log("warning", "[schemedit] Received 'doc' field without doc mod or global existing")
+				core.log("warning", "[schemedit] Received 'doc' field without doc mod or global existing")
 			end
 			return
 		end
@@ -448,9 +448,9 @@ schemedit.add_form("main", {
 			return
 		end
 
-		local realmeta = minetest.get_meta(pos)
+		local realmeta = core.get_meta(pos)
 		local metafields = realmeta:to_table().fields
-		local hashpos = minetest.hash_node_position(pos)
+		local hashpos = core.hash_node_position(pos)
 
 		-- Save size vector values
 		if (fields.x and fields.x ~= "") then
@@ -479,7 +479,7 @@ schemedit.add_form("main", {
 
 		-- Check schematic name for forbidden characters
 		if not check_schem_name(metafields.schem_name or "") then
-			minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
+			core.chat_send_player(name, core.colorize(TEXT_COLOR_ERROR,
 				S("Schematic name contains a forbidden slash or backslash!")))
 			metafields.schem_name = nil
 		end
@@ -488,14 +488,14 @@ schemedit.add_form("main", {
 		if (fields.air2void) then
 			local pos1, pos2 = schemedit.size(pos)
 			pos1, pos2 = schemedit.sort_pos(pos1, pos2)
-			local nodes = minetest.find_nodes_in_area(pos1, pos2, {"air"})
-			minetest.bulk_set_node(nodes, {name="schemedit:void"})
+			local nodes = core.find_nodes_in_area(pos1, pos2, {"air"})
+			core.bulk_set_node(nodes, {name="schemedit:void"})
 			return
 		elseif (fields.void2air) then
 			local pos1, pos2 = schemedit.size(pos)
 			pos1, pos2 = schemedit.sort_pos(pos1, pos2)
-			local nodes = minetest.find_nodes_in_area(pos1, pos2, {"schemedit:void"})
-			minetest.bulk_set_node(nodes, {name="air"})
+			local nodes = core.find_nodes_in_area(pos1, pos2, {"schemedit:void"})
+			core.bulk_set_node(nodes, {name="air"})
 			return
 		end
 
@@ -515,9 +515,9 @@ schemedit.add_form("main", {
 			local pos1, pos2 = schemedit.size(pos)
 			pos1, pos2 = schemedit.sort_pos(pos1, pos2)
 			local path = export_path_full .. DIR_DELIM
-			minetest.mkdir(path)
+			core.mkdir(path)
 
-			local slist = minetest.deserialize(metafields.slices)
+			local slist = core.deserialize(metafields.slices)
 			local slice_list = {}
 			for _, i in pairs(slist) do
 				slice_list[#slice_list + 1] = {
@@ -530,19 +530,19 @@ schemedit.add_form("main", {
 			-- This is required to so make sure we don't export
 			-- unloaded areas (=ignore nodes).
 
-			-- callback for minetest.emerge_area
+			-- callback for core.emerge_area
 			local after_emerged = function(blockpos, action, calls_remaining, param)
-				if action == minetest.EMERGE_CANCELLED then
-					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
+				if action == core.EMERGE_CANCELLED then
+					core.chat_send_player(param.player_name, core.colorize(TEXT_COLOR_ERROR,
 						S("Could not emerge area from @1 to @2: Emerging was cancelled. Nothing was exported.",
-						minetest.pos_to_string(param.pos1),
-						minetest.pos_to_string(param.pos2))))
-				elseif action == minetest.EMERGE_ERRORED then
-					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
+						core.pos_to_string(param.pos1),
+						core.pos_to_string(param.pos2))))
+				elseif action == core.EMERGE_ERRORED then
+					core.chat_send_player(param.player_name, core.colorize(TEXT_COLOR_ERROR,
 						S("Could not emerge area from @1 to @2: Error while emerging. Nothing was exported.",
-						minetest.pos_to_string(param.pos1),
-						minetest.pos_to_string(param.pos2))))
-				elseif action == minetest.EMERGE_GENERATED or action == minetest.EMERGE_FROM_MEMORY or action == minetest.EMERGE_FROM_DISK then
+						core.pos_to_string(param.pos1),
+						core.pos_to_string(param.pos2))))
+				elseif action == core.EMERGE_GENERATED or action == core.EMERGE_FROM_MEMORY or action == core.EMERGE_FROM_DISK then
 					if calls_remaining > 0 then
 						return
 					end
@@ -552,10 +552,10 @@ schemedit.add_form("main", {
 
 					-- Note: Player chat message is handled in the export function
 				else
-					minetest.chat_send_player(param.player_name, minetest.colorize(TEXT_COLOR_ERROR,
+					core.chat_send_player(param.player_name, core.colorize(TEXT_COLOR_ERROR,
 						S("Could not emerge area from @1 to @2: Unknown action in emerge callback. Nothing was exported.",
-						minetest.pos_to_string(param.pos1),
-						minetest.pos_to_string(param.pos2))))
+						core.pos_to_string(param.pos1),
+						core.pos_to_string(param.pos2))))
 
 				end
 			end
@@ -567,7 +567,7 @@ schemedit.add_form("main", {
 				player_name = name,
 				slice_list = slice_list
 			}
-			minetest.emerge_area(pos1, pos2, after_emerged, emerge_param)
+			core.emerge_area(pos1, pos2, after_emerged, emerge_param)
 		end
 
 		-- Import schematic
@@ -576,25 +576,25 @@ schemedit.add_form("main", {
 				return
 			end
 			local pos1
-			local node = minetest.get_node(pos)
+			local node = core.get_node(pos)
 			local path = export_path_full .. DIR_DELIM
 
 			local filepath = path..metafields.schem_name..".mts"
 
 			-- Check if file exists before importing
-			if minetest.path_exists and (not minetest.path_exists(filepath)) then
-				minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
+			if core.path_exists and (not core.path_exists(filepath)) then
+				core.chat_send_player(name, core.colorize(TEXT_COLOR_ERROR,
 						S("File does not exist: @1", filepath)))
 				return
 			end
-			local schematic = minetest.read_schematic(filepath, {write_yslice_prob="low"})
+			local schematic = core.read_schematic(filepath, {write_yslice_prob="low"})
 			local success = false
 
 			if schematic then
 				metafields.x_size = tostring(schematic.size.x)
 				metafields.y_size = tostring(schematic.size.y)
 				metafields.z_size = tostring(schematic.size.z)
-				metafields.slices = minetest.serialize(renumber(schematic.yslice_prob))
+				metafields.slices = core.serialize(renumber(schematic.yslice_prob))
 				local special_x_size = schematic.size.x
 				local special_y_size = schematic.size.y
 				local special_z_size = schematic.size.z
@@ -619,7 +619,7 @@ schemedit.add_form("main", {
 				end
 
 				-- Place schematic
-				success = minetest.place_schematic(pos1, schematic, "0", nil, true)
+				success = core.place_schematic(pos1, schematic, "0", nil, true)
 
 				-- Add special schematic data to nodes
 				if success then
@@ -630,9 +630,9 @@ schemedit.add_form("main", {
 						local data = schematic_for_meta.data[d]
 						local pp = {x=pos1.x+x, y=pos1.y+y, z=pos1.z+z}
 						if data.prob == 0 then
-							minetest.set_node(pp, {name="schemedit:void"})
+							core.set_node(pp, {name="schemedit:void"})
 						else
-							local meta = minetest.get_meta(pp)
+							local meta = core.get_meta(pp)
 							if data.prob and data.prob ~= 255 and data.prob ~= 254 then
 								meta:set_string("schemedit_prob", tostring(data.prob))
 							else
@@ -651,10 +651,10 @@ schemedit.add_form("main", {
 				end
 			end
 			if success then
-				minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_SUCCESS,
+				core.chat_send_player(name, core.colorize(TEXT_COLOR_SUCCESS,
 						S("Imported schematic from @1", filepath)))
 			else
-				minetest.chat_send_player(name, minetest.colorize(TEXT_COLOR_ERROR,
+				core.chat_send_player(name, core.colorize(TEXT_COLOR_ERROR,
 						S("Failed to import schematic from @1", filepath)))
 			end
 		end
@@ -672,7 +672,7 @@ schemedit.add_form("main", {
 
 		-- Update formspec
 		if not fields.quit then
-			schemedit.show_formspec(pos, minetest.get_player_by_name(name), "main")
+			schemedit.show_formspec(pos, core.get_player_by_name(name), "main")
 		end
 	end,
 })
@@ -681,11 +681,11 @@ schemedit.add_form("slice", {
 	caption = S("Y Slices"),
 	tab = true,
 	get = function(self, pos, name, visible_panel)
-		local meta = minetest.get_meta(pos):to_table().fields
+		local meta = core.get_meta(pos):to_table().fields
 
 		self.selected = self.selected or 1
 		local selected = tostring(self.selected)
-		local slice_list = minetest.deserialize(meta.slices)
+		local slice_list = core.deserialize(meta.slices)
 		local slices = ""
 		for _, i in pairs(slice_list) do
 			local insert = F(S("Y = @1; Probability = @2", tostring(i.ypos), tostring(i.prob)))
@@ -758,8 +758,8 @@ schemedit.add_form("slice", {
 			return
 		end
 
-		local meta = minetest.get_meta(pos)
-		local player = minetest.get_player_by_name(name)
+		local meta = core.get_meta(pos)
+		local player = core.get_player_by_name(name)
 
 		if fields.slices then
 			local slices = fields.slices:split(":")
@@ -788,7 +788,7 @@ schemedit.add_form("slice", {
 		end
 		if (fields.done_add or fields.done_edit) and ypos and prob and
 				 ypos >= 0 and ypos <= (meta:get_int("y_size") - 1) and prob >= 0 and prob <= 255 then
-			local slice_list = minetest.deserialize(meta:get_string("slices"))
+			local slice_list = core.deserialize(meta:get_string("slices"))
 			local index = #slice_list + 1
 			if fields.done_edit then
 				index = self.selected or index
@@ -810,7 +810,7 @@ schemedit.add_form("slice", {
 				slice_list[index] = {ypos = ypos, prob = prob}
 			end
 
-			meta:set_string("slices", minetest.serialize(slice_list))
+			meta:set_string("slices", core.serialize(slice_list))
 
 			-- Update and show formspec
 			self.panel_add = nil
@@ -818,9 +818,9 @@ schemedit.add_form("slice", {
 		end
 
 		if fields.remove and self.selected then
-			local slice_list = minetest.deserialize(meta:get_string("slices"))
+			local slice_list = core.deserialize(meta:get_string("slices"))
 			slice_list[self.selected] = nil
-			meta:set_string("slices", minetest.serialize(renumber(slice_list)))
+			meta:set_string("slices", core.serialize(renumber(slice_list)))
 
 			-- Update formspec
 			self.selected = math.max(1, self.selected-1)
@@ -844,7 +844,7 @@ schemedit.add_form("probtool", {
 	cache_name = false,
 	caption = S("Schematic Node Probability Tool"),
 	get = function(self, pos, name)
-		local player = minetest.get_player_by_name(name)
+		local player = core.get_player_by_name(name)
 		if not player then
 			return
 		end
@@ -889,7 +889,7 @@ schemedit.add_form("probtool", {
 			if prob then
 				prob = math.max(0, math.min(255, prob))
 				prob = math.floor(prob)
-				local player = minetest.get_player_by_name(name)
+				local player = core.get_player_by_name(name)
 				if not player then
 					return
 				end
@@ -944,8 +944,8 @@ end
 -- [function] Prepare size
 function schemedit.size(pos)
 	local pos1   = vector.new(pos)
-	local meta   = minetest.get_meta(pos)
-	local node   = minetest.get_node(pos)
+	local meta   = core.get_meta(pos)
+	local node   = core.get_node(pos)
 	local param2 = node.param2
 	local size   = {
 		x = meta:get_int("x_size"),
@@ -980,8 +980,8 @@ end
 function schemedit.mark(pos)
 	schemedit.unmark(pos)
 
-	local id = minetest.hash_node_position(pos)
-	local owner = minetest.get_meta(pos):get_string("owner")
+	local id = core.hash_node_position(pos)
+	local owner = core.get_meta(pos):get_string("owner")
 	local pos1, pos2 = schemedit.size(pos)
 	pos1, pos2 = schemedit.sort_pos(pos1, pos2)
 	assert(pos1)
@@ -1000,11 +1000,11 @@ function schemedit.mark(pos)
 		else
 			offset = 0.01
 		end
-		local marker = minetest.add_entity({x = pos1.x + sizex - 0.5, y = pos1.y + sizey - 0.5, z = z + offset}, "schemedit:display")
+		local marker = core.add_entity({x = pos1.x + sizex - 0.5, y = pos1.y + sizey - 0.5, z = z + offset}, "schemedit:display")
 		if marker ~= nil then
 			local textures
 			if i == 2 then
-				if minetest.settings:get_bool("schemedit_highlight_north", true) then
+				if core.settings:get_bool("schemedit_highlight_north", true) then
 					-- Highlight Northern side
 					textures = marker:get_properties().textures
 					textures[1] = "("..textures[1] .. ")^[brighten"
@@ -1029,7 +1029,7 @@ function schemedit.mark(pos)
 		else
 			offset = 0.01
 		end
-		local marker = minetest.add_entity({x = x + offset, y = pos1.y + sizey - 0.5, z = pos1.z + sizez - 0.5}, "schemedit:display")
+		local marker = core.add_entity({x = x + offset, y = pos1.y + sizey - 0.5, z = pos1.z + sizez - 0.5}, "schemedit:display")
 		if marker ~= nil then
 			marker:set_properties({
 				visual_size={x=(sizez+0.01) * 2, y=(sizey+0.01) * 2},
@@ -1051,7 +1051,7 @@ function schemedit.mark(pos)
 			offset = 0.01
 		end
 
-		local marker = minetest.add_entity({x = pos1.x + sizex - 0.5, y = y + offset, z = pos1.z + sizez - 0.5}, "schemedit:display")
+		local marker = core.add_entity({x = pos1.x + sizex - 0.5, y = y + offset, z = pos1.z + sizez - 0.5}, "schemedit:display")
 		if marker ~= nil then
 			marker:set_properties({
 				visual_size={x=(sizex+0.01) * 2, y=(sizez+0.01) * 2},
@@ -1072,7 +1072,7 @@ end
 
 -- [function] Unmark region
 function schemedit.unmark(pos)
-	local id = minetest.hash_node_position(pos)
+	local id = core.hash_node_position(pos)
 	if schemedit.markers[id] then
 		local retval
 		for _, entity in ipairs(schemedit.markers[id]) do
@@ -1130,7 +1130,7 @@ function schemedit.display_node_probs_region(player, pos1, pos2)
 		for y=pos1.y, pos2.y do
 			for z=pos1.z, pos2.z do
 				local checkpos = {x=x, y=y, z=z}
-				local nodehash = minetest.hash_node_position(checkpos)
+				local nodehash = core.hash_node_position(checkpos)
 
 				-- If node is already displayed, remove it so it can re replaced later
 				if displayed_waypoints[playername][nodehash] then
@@ -1139,7 +1139,7 @@ function schemedit.display_node_probs_region(player, pos1, pos2)
 				end
 
 				local prob, force_place
-				local meta = minetest.get_meta(checkpos)
+				local meta = core.get_meta(checkpos)
 				prob = meta:get_string("schemedit_prob")
 				force_place = meta:get_string("schemedit_force_place") == "true"
 				local hud_id = schemedit.display_node_prob(player, checkpos, prob, force_place)
@@ -1164,14 +1164,14 @@ function schemedit.clear_displayed_node_probs(player)
 	end
 end
 
-minetest.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(player)
 	displayed_waypoints[player:get_player_name()] = {
 		display_active = false	-- If true, there *might* be at least one active node prob HUD display
 					-- If false, no node probabilities are displayed for sure.
 	}
 end)
 
-minetest.register_on_leaveplayer(function(player)
+core.register_on_leaveplayer(function(player)
 	displayed_waypoints[player:get_player_name()] = nil
 end)
 
@@ -1180,10 +1180,10 @@ end)
 -- This makes sure the screen is not spammed with information when it
 -- isn't needed.
 local cleartimer = 0
-minetest.register_globalstep(function(dtime)
+core.register_globalstep(function(dtime)
 	cleartimer = cleartimer + dtime
 	if cleartimer > 2 then
-		local players = minetest.get_connected_players()
+		local players = core.get_connected_players()
 		for p = 1, #players do
 			local player = players[p]
 			local pname = player:get_player_name()
@@ -1203,7 +1203,7 @@ end)
 ---
 
 -- [priv] schematic_override
-minetest.register_privilege("schematic_override", {
+core.register_privilege("schematic_override", {
 	description = S("Allows you to access schemedit nodes not owned by you"),
 	give_to_singleplayer = false,
 })
@@ -1214,7 +1214,7 @@ if can_import then
 end
 
 -- [node] Schematic creator
-minetest.register_node("schemedit:creator", {
+core.register_node("schemedit:creator", {
 	description = S("Schematic Creator"),
 	_doc_items_longdesc = S("The schematic creator is used to save a region of the world into a schematic file (.mts)."),
 	_doc_items_usagehelp = S("To get started, place the block facing directly in front of any bottom left corner of the structure you want to save. This block can only be accessed by the placer or by anyone with the “schematic_override” privilege.").."\n"..
@@ -1231,15 +1231,15 @@ S("With a schematic node probability tool, you can set a probability for each no
 
 	after_place_node = function(pos, player)
 		local name = player:get_player_name()
-		local meta = minetest.get_meta(pos)
+		local meta = core.get_meta(pos)
 
 		meta:set_string("owner", name)
 		meta:set_string("infotext", S("Schematic Creator").."\n"..S("(owned by @1)", name))
-		meta:set_string("prob_list", minetest.serialize({}))
-		meta:set_string("slices", minetest.serialize({}))
+		meta:set_string("prob_list", core.serialize({}))
+		meta:set_string("slices", core.serialize({}))
 
-		local node = minetest.get_node(pos)
-		local dir  = minetest.facedir_to_dir(node.param2)
+		local node = core.get_node(pos)
+		local dir  = core.facedir_to_dir(node.param2)
 
 		meta:set_int("x_size", 1)
 		meta:set_int("y_size", 1)
@@ -1250,19 +1250,19 @@ S("With a schematic node probability tool, you can set a probability for each no
 	end,
 	can_dig = function(pos, player)
 		local name = player:get_player_name()
-		local meta = minetest.get_meta(pos)
+		local meta = core.get_meta(pos)
 		if meta:get_string("owner") == name or
-				minetest.check_player_privs(player, "schematic_override") == true then
+				core.check_player_privs(player, "schematic_override") == true then
 			return true
 		end
 
 		return false
 	end,
 	on_rightclick = function(pos, node, player)
-		local meta = minetest.get_meta(pos)
+		local meta = core.get_meta(pos)
 		local name = player:get_player_name()
 		if meta:get_string("owner") == name or
-				minetest.check_player_privs(player, "schematic_override") == true then
+				core.check_player_privs(player, "schematic_override") == true then
 			-- Get player attribute
 			local pmeta = player:get_meta()
 			local tab = pmeta:get_string("schemedit:tab")
@@ -1285,7 +1285,7 @@ S("With a schematic node probability tool, you can set a probability for each no
 	on_rotate = false,
 })
 
-minetest.register_tool("schemedit:probtool", {
+core.register_tool("schemedit:probtool", {
 	description = S("Schematic Node Probability Tool"),
 	_doc_items_longdesc =
 S("This is an advanced tool which only makes sense when used together with a schematic creator. It is used to finetune the way how nodes from a schematic are placed.").."\n"..
@@ -1326,7 +1326,7 @@ S("The node HUD is not updated automatically and may be outdated. The node HUD o
 			local use_creator_region = false
 			if pointed_thing and pointed_thing.type == "node" and pointed_thing.under then
 				local punchpos = pointed_thing.under
-				local node = minetest.get_node(punchpos)
+				local node = core.get_node(punchpos)
 				if node.name == "schemedit:creator" then
 					local pos1, pos2 = schemedit.size(punchpos)
 					pos1, pos2 = schemedit.sort_pos(pos1, pos2)
@@ -1355,22 +1355,22 @@ S("The node HUD is not updated automatically and may be outdated. The node HUD o
 		end
 
 		-- Use pointed node's on_rightclick function first, if present
-		local node = minetest.get_node(pointed_thing.under)
+		local node = core.get_node(pointed_thing.under)
 		if placer and not placer:get_player_control().sneak then
-			if minetest.registered_nodes[node.name] and minetest.registered_nodes[node.name].on_rightclick then
-				return minetest.registered_nodes[node.name].on_rightclick(pointed_thing.under, node, placer, itemstack) or itemstack
+			if core.registered_nodes[node.name] and core.registered_nodes[node.name].on_rightclick then
+				return core.registered_nodes[node.name].on_rightclick(pointed_thing.under, node, placer, itemstack) or itemstack
 			end
 		end
 
 		-- This sets the node probability of pointed node to the
 		-- currently used probability stored in the tool.
 		local pos = pointed_thing.under
-		local node = minetest.get_node(pos)
+		local node = core.get_node(pos)
 		-- Schematic void are ignored, they always have probability 0
 		if node.name == "schemedit:void" then
 			return itemstack
 		end
-		local nmeta = minetest.get_meta(pos)
+		local nmeta = core.get_meta(pos)
 		local imeta = itemstack:get_meta()
 		local prob = tonumber(imeta:get_string("schemedit_prob"))
 		local force_place = imeta:get_string("schemedit_force_place")
@@ -1394,13 +1394,13 @@ S("The node HUD is not updated automatically and may be outdated. The node HUD o
 })
 
 local use_texture_alpha_void
-if minetest.features.use_texture_alpha_string_modes then
+if core.features.use_texture_alpha_string_modes then
 	use_texture_alpha_void = "clip"
 else
 	use_texture_alpha_void = true
 end
 
-minetest.register_node("schemedit:void", {
+core.register_node("schemedit:void", {
 	description = S("Schematic Void"),
 	_doc_items_longdesc = S("This is an utility block used in the creation of schematic files. It should be used together with a schematic creator. When saving a schematic, all nodes with a schematic void will be left unchanged when the schematic is placed again. Technically, this is equivalent to a block with the node probability set to 0."),
 	_doc_items_usagehelp = S("Just place the schematic void like any other block and use the schematic creator to save a portion of the world."),
@@ -1421,7 +1421,7 @@ minetest.register_node("schemedit:void", {
 })
 
 -- [entity] Visible schematic border
-minetest.register_entity("schemedit:display", {
+core.register_entity("schemedit:display", {
 	initial_properties = {
 		visual = "upright_sprite",
 		textures = {get_border_texture()},
@@ -1429,7 +1429,7 @@ minetest.register_entity("schemedit:display", {
 		pointable = false,
 		physical = false,
 		static_save = false,
-		glow = minetest.LIGHT_MAX,
+		glow = core.LIGHT_MAX,
 	},
 
 	on_step = function(self, dtime)
@@ -1449,13 +1449,13 @@ minetest.register_entity("schemedit:display", {
 	end,
 })
 
-minetest.register_lbm({
+core.register_lbm({
 	label = "Reset schematic creator border entities",
 	name = "schemedit:reset_border",
 	nodenames = "schemedit:creator",
 	run_at_every_load = true,
 	action = function(pos, node)
-		local meta = minetest.get_meta(pos)
+		local meta = core.get_meta(pos)
 		meta:set_string("schem_border", "false")
 	end,
 })
@@ -1492,7 +1492,7 @@ local parse_command_arguments = function(arguments, relative_pos)
 		local arg = arglist[a]
 		local relnum
 		if coord_index <= 4 then
-			relnum = minetest.parse_relative_number(arg, relative_pos[axes[coord_index]])
+			relnum = core.parse_relative_number(arg, relative_pos[axes[coord_index]])
 		end
 		if previous_arg == "-r" then
 			if arg == "0" or arg == "90" or arg == "180" or arg == "270" or arg == "random" then
@@ -1547,8 +1547,8 @@ end
 local flag_info = S("“-c”: clear area before placing; “-r <angle>”: set rotation to 0, 90, 180, 270 or random; “-f”: also replace nodes other than air and ignore")
 
 -- [chatcommand] Place schematic
-minetest.register_chatcommand("placeschem", {
-	description = S("Place schematic at the position specified or the current player position (loaded from @1). Available flags: @2.", 
+core.register_chatcommand("placeschem", {
+	description = S("Place schematic at the position specified or the current player position (loaded from @1). Available flags: @2.",
 			export_path_trunc,
 			flag_info),
 	privs = {server = true},
@@ -1559,7 +1559,7 @@ minetest.register_chatcommand("placeschem", {
 			return false
 		end
 		local ppos
-		local player = minetest.get_player_by_name(name)
+		local player = core.get_player_by_name(name)
 		if player and player:is_player() then
 			ppos = player:get_pos()
 		end
@@ -1589,7 +1589,7 @@ minetest.register_chatcommand("placeschem", {
 		local success = false
 		local schem_path = export_path_full .. DIR_DELIM .. schem_full
 
-		if minetest.path_exists and (not minetest.path_exists(schem_path)) then
+		if core.path_exists and (not core.path_exists(schem_path)) then
 			return false, S("File does not exist: @1", schem_path)
 		end
 
@@ -1597,11 +1597,11 @@ minetest.register_chatcommand("placeschem", {
 			flags = {}
 		end
 
-		if minetest.read_schematic then
-			-- We don't call minetest.place_schematic with the path name directly because
+		if core.read_schematic then
+			-- We don't call core.place_schematic with the path name directly because
 			-- this would trigger the caching and we wouldn't get any updates to the schematic
-			-- files when we reload. minetest.read_schematic circumvents that.
-			local schematic = minetest.read_schematic(schem_path, {})
+			-- files when we reload. core.read_schematic circumvents that.
+			local schematic = core.read_schematic(schem_path, {})
 			if schematic then
 				if flags.clear then
 					local max_x, max_z
@@ -1626,17 +1626,17 @@ minetest.register_chatcommand("placeschem", {
 					end
 					end
 					end
-					minetest.bulk_set_node(posses, {name="air"})
+					core.bulk_set_node(posses, {name="air"})
 				end
-				minetest.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..minetest.pos_to_string(pos))
-				success = minetest.place_schematic(pos, schematic, flags.rotate, nil, flags.force_placement)
+				core.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..core.pos_to_string(pos))
+				success = core.place_schematic(pos, schematic, flags.rotate, nil, flags.force_placement)
 			end
 		else
-			-- Legacy support for engine versions that do not have minetest.read_schematic.
+			-- Legacy support for engine versions that do not have core.read_schematic.
 			-- Note: "-c" is ignored here.
-			local schematic = minetest.read_schematic(schem_path, {})
-			minetest.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..minetest.pos_to_string(pos))
-			success = minetest.place_schematic(schem_path, schematic, flags.rotate, nil, flags.force_placement)
+			local schematic = core.read_schematic(schem_path, {})
+			core.log("action", "[schemedit] Placing schematic '"..schem.."' at: "..core.pos_to_string(pos))
+			success = core.place_schematic(schem_path, schematic, flags.rotate, nil, flags.force_placement)
 		end
 
 		if success == nil then
@@ -1647,12 +1647,12 @@ minetest.register_chatcommand("placeschem", {
 	end,
 })
 
-minetest.register_chatcommand("listschems", {
+core.register_chatcommand("listschems", {
 	description = S("List schematic files in world path"),
 	privs = {server = true},
 	params = "",
 	func = function(name, param)
-		local files = minetest.get_dir_list(export_path_full, false)
+		local files = core.get_dir_list(export_path_full, false)
 		if not files then
 			return false
 		end
@@ -1674,7 +1674,7 @@ minetest.register_chatcommand("listschems", {
 
 if can_import then
 -- [chatcommand] Convert MTS schematic file to .lua file
-minetest.register_chatcommand("mts2lua", {
+core.register_chatcommand("mts2lua", {
 	description = S("Convert .mts schematic file to .lua file (loaded from @1)", export_path_trunc),
 	privs = {server = true},
 	params = S("<schematic name>[.mts] [comments]"),
@@ -1696,13 +1696,13 @@ minetest.register_chatcommand("mts2lua", {
 		end
 
 		local schem_path = export_path_full .. DIR_DELIM .. schem_full
-		if minetest.path_exists and (not minetest.path_exists(schem_path)) then
+		if core.path_exists and (not core.path_exists(schem_path)) then
 			return false, S("File does not exist: @1", schem_path)
 		end
-		local schematic = minetest.read_schematic(schem_path, {})
+		local schematic = core.read_schematic(schem_path, {})
 
 		if schematic then
-			local str = minetest.serialize_schematic(schematic, "lua", {lua_use_comments=comments})
+			local str = core.serialize_schematic(schematic, "lua", {lua_use_comments=comments})
 			local lua_path = export_path_full .. DIR_DELIM .. schem_lua
 			local file = io.open(lua_path, "w")
 			if file and str then
@@ -1719,5 +1719,5 @@ minetest.register_chatcommand("mts2lua", {
 end
 
 if MAKE_README then
-	dofile(minetest.get_modpath("schemedit")..DIR_DELIM.."make_readme.lua")
+	dofile(core.get_modpath("schemedit")..DIR_DELIM.."make_readme.lua")
 end
