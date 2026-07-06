@@ -6,7 +6,7 @@
 ## Description
 This is a mod which allows you to edit and export schematics (`.mts` files).
 
-This mod works in Luanti/Minetest 5.6.0 or later.
+This mod works in Luanti/Minetest 5.0.0 or later.
 
 It supports node probabilities, forced node placement and slice probabilities.
 
